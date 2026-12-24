@@ -1,10 +1,10 @@
-"""Builds the three Excel trackers in ../Excel Trackers from plan.py.   ../../source/.tools/da/bin/python excel.py
+"""Builds the three Excel trackers (two in Learn/Excel Trackers, the 30 days one in Data Analysis) from plan.py.   ../../source/.tools/da/bin/python excel.py
 Ticks, dates, notes and settings that are already in a file are read first and kept. Close the file in Excel/Numbers before running."""
-import datetime as dt, re, sys, zipfile
+import datetime as dt, os, re, sys, zipfile
 from pathlib import Path
 import openpyxl, xlsxwriter
 from plan import FOLDER, START, FILES, STAGES, days
-OUT = FOLDER / "Excel Trackers"; OUT.mkdir(exist_ok=True)
+PLACE = {"1": FOLDER.parent / "Excel Trackers", "2": FOLDER, "3": FOLDER.parent / "Excel Trackers"}   # where each file lives; the links to the PDFs follow
 S0 = dt.date.fromisoformat(START)
 ST = ["Baaki", "Chal raha", "Ho gaya"]
 GUESS = 7   # pages of a chapter whose PDF is not built yet
@@ -39,7 +39,7 @@ def short(items):
         out.append(f"{FILES[b][0]}: " + ", ".join(parts))
     return "; ".join(out)
 
-def make(path, title, stages, keep, vals):
+def make(path, title, stages, keep, vals, home):
     """vals: values of the formulas {(sheet, cell): value}, so that previews show numbers too."""
     wb = xlsxwriter.Workbook(path); wb.set_calc_mode("auto")
     F = lambda **k: wb.add_format({"font_name": "Arial", "font_size": 10, "valign": "top", **k})
@@ -69,7 +69,7 @@ def make(path, title, stages, keep, vals):
     for r, (n, d, x) in enumerate(rows, 4):
         e = r + 1; k = keep["Tracker"].get(x["id"], {})
         T.write(r, 0, n, num); f(T, r, 1, f"=Dashboard!$C$4+A{e}-1", date)
-        if x["b"]: T.write_url(r, 2, "external:" + ("../" + FILES[x["b"]][1]), F(font_color="#1D4ED8", underline=1), FILES[x["b"]][0])
+        if x["b"]: T.write_url(r, 2, "external:" + os.path.relpath(FOLDER / FILES[x["b"]][1], home), F(font_color="#1D4ED8", underline=1), FILES[x["b"]][0])
         else: T.write(r, 2, "Revision", base)
         T.write(r, 3, x["id"], gray); T.write(r, 4, (f"Project {x['n'][1:]}: " if x["n"][0] == "P" else f"{x['n']}. " if x["n"].isdigit() else "") + x["t"], wrap)
         if x["pg"]: T.write(r, 5, x["pg"], num)
@@ -186,8 +186,8 @@ def values(path):
 if __name__ == "__main__":
     for name, title, stages in BOOKS:
         if any(a.isdigit() for a in sys.argv[1:]) and name[0] not in sys.argv[1:]: continue
-        p = OUT / name; keep = old_input(p); tmp = Path(sys.argv[0]).resolve().parent / f".tmp-{name[0]}.xlsx"
-        make(tmp, title, stages, keep, {}); vals = values(tmp); tmp.unlink()
+        home = PLACE[name[0]]; p = home / name; keep = old_input(p); tmp = Path(sys.argv[0]).resolve().parent / f".tmp-{name[0]}.xlsx"
+        make(tmp, title, stages, keep, {}, home); vals = values(tmp); tmp.unlink()
         bad = {k: v for k, v in vals.items() if isinstance(v, str) and v.startswith("#")}
-        n = make(p, title, stages, keep, vals)
+        n = make(p, title, stages, keep, vals, home)
         print(name, n, "cheezein, din;", len(vals), "cells; errors:", list(bad.items())[:5], {c: vals.get(("Dashboard", c)) for c in ("C9", "C10", "C11", "C12", "C14", "C15", "C17", "C18")})
