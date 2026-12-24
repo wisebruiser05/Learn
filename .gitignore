@@ -1,0 +1,7 @@
+source/.tools/
+.deepeval/
+.ruff_cache/
+__pycache__/
+.DS_Store
+backup-2026-12-24/
+f3.py
