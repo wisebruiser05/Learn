@@ -59,7 +59,7 @@ Book ke naam par click karne se PDF khulti hai, jab `Books` aur `Excel Trackers`
 
 ## Python notebooks
 
-[`python/`](python) mein Lists se Multiprocessing tak 24 Jupyter notebook hain. Yeh [python-engineer.com](https://www.python-engineer.com) ke Python course ke notebook hain, is repo ke likhe hue nahi.
+[`python/`](python) mein Lists se Multiprocessing tak 24 Jupyter notebook hain.
 
 ## Data Analysis bhi ek hi folder mein chahiye?
 
